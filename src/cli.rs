@@ -1,0 +1,60 @@
+use std::path::PathBuf;
+
+use clap::{Args, Parser, Subcommand};
+
+#[derive(Debug, Parser)]
+#[command(
+    name = "fgext",
+    version,
+    about = "Install Windows game repacks on Linux with Proton"
+)]
+pub struct Cli {
+    /// Increase logging detail (-v, -vv).
+    #[arg(short, long, action = clap::ArgAction::Count, global = true)]
+    pub verbose: u8,
+    #[command(subcommand)]
+    pub command: Command,
+}
+
+#[derive(Debug, Subcommand)]
+pub enum Command {
+    /// Extract an archive, run its Windows installer through Proton, and register the game.
+    Install(InstallArgs),
+    /// Show games recorded by fgext.
+    List {
+        #[arg(long)]
+        data_dir: Option<PathBuf>,
+    },
+    /// Remove a game from the fgext registry (files are left untouched).
+    Remove {
+        name: String,
+        #[arg(long)]
+        data_dir: Option<PathBuf>,
+    },
+    /// List archive entries and detected installers without changing anything.
+    Inspect { archive: PathBuf },
+}
+
+#[derive(Debug, Args)]
+pub struct InstallArgs {
+    /// FitGirl-style archive (.zip, .7z, .rar, .tar.*).
+    pub archive: PathBuf,
+    /// Game/prefix directory. Defaults to $FGEXT_GAMES_DIR/<game-name>.
+    #[arg(short, long)]
+    pub directory: Option<PathBuf>,
+    /// Proton executable, e.g. /path/to/Proton or proton.
+    #[arg(long, default_value = "proton")]
+    pub proton: String,
+    /// Override the inferred game title.
+    #[arg(long)]
+    pub name: Option<String>,
+    /// Do not create a Steam non-Steam shortcut.
+    #[arg(long)]
+    pub no_steam: bool,
+    /// Proton compatibility tool name written to the Steam shortcut.
+    #[arg(long, default_value = "proton_experimental")]
+    pub proton_tool: String,
+    /// Reserved for future non-interactive installer flags.
+    #[arg(long, hide = true)]
+    pub yes: bool,
+}
