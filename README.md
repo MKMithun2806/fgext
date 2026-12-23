@@ -52,4 +52,4 @@ core install flow.
 - [x] Add UMU-specific execution support, including `umu-run`, `GAMEID`, and
       runtime environment configuration.
 - [x] Detect available launchers and let `install` select one explicitly.
-- [ ] Add integration tests using isolated fixture configuration directories.
+- [x] Add integration tests using isolated fixture configuration directories.
