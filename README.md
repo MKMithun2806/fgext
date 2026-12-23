@@ -9,6 +9,7 @@ optionally add a Steam non-Steam shortcut.
 
 ```text
 fgext install ./Game.zip --directory ~/Games/fgext/game --proton proton
+fgext install ./Game.zip --runner umu --launcher heroic
 fgext inspect ./Game.7z
 fgext list
 fgext remove "Game"
@@ -23,9 +24,10 @@ The registry is stored at `$FGEXT_DATA_DIR/games.json` or
 `$XDG_DATA_HOME/fgext/games.json`.
 
 Each install gets an isolated `.compatdata` directory beneath its chosen game
-directory. `fgext` records the selected executable and writes a Steam shortcut
-when Steam is detected. Set `STEAM_ROOT` or `STEAM_USER_ID` when auto-detection
-is not suitable; pass `--no-steam` to skip shortcut creation.
+directory. `fgext` records the selected executable and auto-selects an available
+launcher. Use `--launcher steam|heroic|faugus|none` to choose explicitly. Set
+`STEAM_ROOT` or `STEAM_USER_ID` when Steam auto-detection is not suitable; pass
+`--no-steam` to skip launcher registration for compatibility with older usage.
 
 ## Architecture
 
@@ -36,17 +38,18 @@ is not suitable; pass `--no-steam` to skip shortcut creation.
 - `registry`: atomic JSON tracking of installed games.
 - `cli`: `clap` command definitions.
 
-The install flow keeps launcher integration separate so Heroic and UMU can be
-added as backends later without changing archive discovery or registry logic.
+The install flow keeps launcher integration separate from archive discovery and
+runner execution, so additional launchers can be added without changing the
+core install flow.
 
 ## Roadmap
 
-- [ ] Add an explicit launcher backend abstraction alongside the current Steam backend.
+- [x] Add an explicit launcher backend abstraction alongside the current Steam backend.
 - [x] Add Heroic Games Launcher registration, including per-game prefix metadata
       and library entries for native and Flatpak installations.
 - [x] Add Faugus Launcher registration with its `games.json` format and prefix
       configuration.
 - [x] Add UMU-specific execution support, including `umu-run`, `GAMEID`, and
       runtime environment configuration.
-- [ ] Detect available launchers and let `install` select one explicitly.
+- [x] Detect available launchers and let `install` select one explicitly.
 - [ ] Add integration tests using isolated fixture configuration directories.

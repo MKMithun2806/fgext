@@ -8,7 +8,7 @@ use log::{info, warn};
 
 use crate::{
     archive,
-    cli::InstallArgs,
+    cli::{InstallArgs, LauncherKind},
     error::{FgextError, io_at},
     launcher::LauncherBackend,
     registry::{self, InstalledGame},
@@ -66,20 +66,29 @@ pub fn run(args: InstallArgs) -> Result<()> {
     info!("selected game executable {}", executable.display());
     let wine_prefix = install_dir.join(".compatdata/pfx");
 
-    let steam_appid = if args.no_steam {
+    let registration = if args.no_steam {
         None
     } else {
-        let backend = crate::steam::SteamBackend::new(&args.proton_tool);
-        match backend.register(&title, &executable, &wine_prefix) {
-            Ok(registration) => {
-                info!(
-                    "registered with {} (id {})",
-                    registration.backend, registration.id
-                );
-                registration.id.parse().ok()
-            }
-            Err(error) => {
-                warn!("could not add Steam shortcut: {error:#}");
+        match select_launcher(&args.launcher, &args.proton_tool)? {
+            Some(backend) => match backend.register(&title, &executable, &wine_prefix) {
+                Ok(registration) => {
+                    info!(
+                        "registered with {} (id {})",
+                        registration.backend, registration.id
+                    );
+                    Some(registration)
+                }
+                Err(error) => {
+                    if matches!(args.launcher, LauncherKind::Auto) {
+                        warn!("launcher registration failed: {error:#}");
+                        None
+                    } else {
+                        return Err(error);
+                    }
+                }
+            },
+            None => {
+                info!("no launcher selected or detected");
                 None
             }
         }
@@ -92,7 +101,11 @@ pub fn run(args: InstallArgs) -> Result<()> {
         proton: args.proton,
         runner: format!("{:?}", args.runner).to_ascii_lowercase(),
         installed_at: now(),
-        steam_appid,
+        steam_appid: registration
+            .as_ref()
+            .and_then(|r| (r.backend == "steam").then(|| r.id.parse().ok()).flatten()),
+        launcher: registration.as_ref().map(|r| r.backend.to_string()),
+        launcher_id: registration.as_ref().map(|r| r.id.clone()),
     };
     let root = registry::data_dir(None);
     let mut games = registry::load(&root)?;
@@ -106,6 +119,34 @@ pub fn run(args: InstallArgs) -> Result<()> {
         install_dir.display()
     );
     Ok(())
+}
+
+fn select_launcher(
+    kind: &LauncherKind,
+    proton_tool: &str,
+) -> Result<Option<Box<dyn LauncherBackend>>> {
+    match kind {
+        LauncherKind::None => Ok(None),
+        LauncherKind::Steam => Ok(Some(Box::new(crate::steam::SteamBackend::new(proton_tool)))),
+        LauncherKind::Heroic => crate::heroic::HeroicBackend::detect()
+            .map(|backend| Some(Box::new(backend) as Box<dyn LauncherBackend>))
+            .ok_or_else(|| anyhow::anyhow!("Heroic Games Launcher was not detected; set FGEXT_HEROIC_CONFIG_DIR or use --launcher none")),
+        LauncherKind::Faugus => crate::faugus::FaugusBackend::detect()
+            .map(|backend| Some(Box::new(backend) as Box<dyn LauncherBackend>))
+            .ok_or_else(|| anyhow::anyhow!("Faugus Launcher was not detected; set FGEXT_FAUGUS_CONFIG_DIR and FGEXT_FAUGUS_DATA_DIR or use --launcher none")),
+        LauncherKind::Auto => {
+            if crate::steam::is_available() {
+                return Ok(Some(Box::new(crate::steam::SteamBackend::new(proton_tool))));
+            }
+            if let Some(backend) = crate::heroic::HeroicBackend::detect() {
+                return Ok(Some(Box::new(backend)));
+            }
+            if let Some(backend) = crate::faugus::FaugusBackend::detect() {
+                return Ok(Some(Box::new(backend)));
+            }
+            Ok(None)
+        }
+    }
 }
 
 fn choose_installer(files: &[PathBuf]) -> Option<PathBuf> {

@@ -57,6 +57,10 @@ pub struct SteamBackend {
     proton_tool: String,
 }
 
+pub fn is_available() -> bool {
+    steam_root().is_some_and(|root| root.join("userdata").is_dir())
+}
+
 impl SteamBackend {
     pub fn new(proton_tool: impl Into<String>) -> Self {
         Self {

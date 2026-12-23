@@ -17,6 +17,10 @@ pub struct InstalledGame {
     pub runner: String,
     pub installed_at: String,
     pub steam_appid: Option<u32>,
+    #[serde(default)]
+    pub launcher: Option<String>,
+    #[serde(default)]
+    pub launcher_id: Option<String>,
 }
 
 pub fn data_dir(explicit: Option<PathBuf>) -> PathBuf {

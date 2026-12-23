@@ -8,6 +8,15 @@ pub enum RunnerKind {
     Umu,
 }
 
+#[derive(Clone, Debug, ValueEnum)]
+pub enum LauncherKind {
+    Auto,
+    Steam,
+    Heroic,
+    Faugus,
+    None,
+}
+
 #[derive(Debug, Parser)]
 #[command(
     name = "fgext",
@@ -63,6 +72,9 @@ pub struct InstallArgs {
     /// Do not create a Steam non-Steam shortcut.
     #[arg(long)]
     pub no_steam: bool,
+    /// Launcher integration to use after installation.
+    #[arg(long, value_enum, default_value_t = LauncherKind::Auto)]
+    pub launcher: LauncherKind,
     /// Proton compatibility tool name written to the Steam shortcut.
     #[arg(long, default_value = "proton_experimental")]
     pub proton_tool: String,
