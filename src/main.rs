@@ -8,6 +8,7 @@ mod heroic;
 mod install;
 mod launcher;
 mod registry;
+mod runner;
 mod steam;
 
 use anyhow::Result;

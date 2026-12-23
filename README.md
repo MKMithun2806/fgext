@@ -46,7 +46,7 @@ added as backends later without changing archive discovery or registry logic.
       and library entries for native and Flatpak installations.
 - [x] Add Faugus Launcher registration with its `games.json` format and prefix
       configuration.
-- [ ] Add UMU-specific execution support, including `umu-run`, `GAMEID`, and
+- [x] Add UMU-specific execution support, including `umu-run`, `GAMEID`, and
       runtime environment configuration.
 - [ ] Detect available launchers and let `install` select one explicitly.
 - [ ] Add integration tests using isolated fixture configuration directories.

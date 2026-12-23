@@ -1,11 +1,10 @@
 use std::{
     fs,
     path::{Path, PathBuf},
-    process::Command,
 };
 
 use anyhow::{Context, Result};
-use log::{debug, info, warn};
+use log::{info, warn};
 
 use crate::{
     archive,
@@ -13,6 +12,7 @@ use crate::{
     error::{FgextError, io_at},
     launcher::LauncherBackend,
     registry::{self, InstalledGame},
+    runner,
 };
 
 const DENYLIST: &[&str] = &[
@@ -53,7 +53,14 @@ pub fn run(args: InstallArgs) -> Result<()> {
     let installer = choose_installer(&archive::files_recursively(&staging)?)
         .ok_or(FgextError::InstallerNotFound)?;
     info!("running installer {}", installer.display());
-    run_proton(&args.proton, &installer, &staging, &install_dir)?;
+    runner::run_installer(
+        &args.runner,
+        &args.proton,
+        &args.umu_command,
+        &installer,
+        &staging,
+        &install_dir,
+    )?;
     let executable = choose_game_executable(&archive::files_recursively(&install_dir)?)
         .ok_or_else(|| FgextError::GameExecutableNotFound(install_dir.clone()))?;
     info!("selected game executable {}", executable.display());
@@ -83,6 +90,7 @@ pub fn run(args: InstallArgs) -> Result<()> {
         install_dir: install_dir.clone(),
         executable: executable.clone(),
         proton: args.proton,
+        runner: format!("{:?}", args.runner).to_ascii_lowercase(),
         installed_at: now(),
         steam_appid,
     };
@@ -97,33 +105,6 @@ pub fn run(args: InstallArgs) -> Result<()> {
         executable.display(),
         install_dir.display()
     );
-    Ok(())
-}
-
-fn run_proton(proton: &str, installer: &Path, staging: &Path, install_dir: &Path) -> Result<()> {
-    let compat_data = install_dir.join(".compatdata");
-    fs::create_dir_all(&compat_data).map_err(|e| io_at(&compat_data, e))?;
-    let output = Command::new(proton)
-        .arg("run")
-        .arg(installer)
-        .current_dir(staging)
-        .env("STEAM_COMPAT_DATA_PATH", &compat_data)
-        .env("WINEPREFIX", &compat_data.join("pfx"))
-        .env("FGEXT_INSTALL_DIR", install_dir)
-        .output()
-        .with_context(|| format!("start Proton executable `{proton}`"))?;
-    debug!(
-        "installer stdout: {}",
-        String::from_utf8_lossy(&output.stdout)
-    );
-    if !output.status.success() {
-        return Err(FgextError::CommandFailed {
-            program: proton.into(),
-            code: output.status.code(),
-            stderr: String::from_utf8_lossy(&output.stderr).trim().into(),
-        }
-        .into());
-    }
     Ok(())
 }
 

@@ -13,6 +13,8 @@ pub struct InstalledGame {
     pub install_dir: PathBuf,
     pub executable: PathBuf,
     pub proton: String,
+    #[serde(default)]
+    pub runner: String,
     pub installed_at: String,
     pub steam_appid: Option<u32>,
 }

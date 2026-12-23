@@ -1,6 +1,12 @@
 use std::path::PathBuf;
 
-use clap::{Args, Parser, Subcommand};
+use clap::{Args, Parser, Subcommand, ValueEnum};
+
+#[derive(Clone, Debug, ValueEnum)]
+pub enum RunnerKind {
+    Proton,
+    Umu,
+}
 
 #[derive(Debug, Parser)]
 #[command(
@@ -45,6 +51,12 @@ pub struct InstallArgs {
     /// Proton executable, e.g. /path/to/Proton or proton.
     #[arg(long, default_value = "proton")]
     pub proton: String,
+    /// Installer runner. Proton is the default; UMU uses umu-run.
+    #[arg(long, value_enum, default_value_t = RunnerKind::Proton)]
+    pub runner: RunnerKind,
+    /// UMU executable when `--runner umu` is selected.
+    #[arg(long, default_value = "umu-run")]
+    pub umu_command: String,
     /// Override the inferred game title.
     #[arg(long)]
     pub name: Option<String>,
