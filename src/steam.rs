@@ -70,7 +70,12 @@ impl LauncherBackend for SteamBackend {
         "steam"
     }
 
-    fn register(&self, title: &str, executable: &Path) -> Result<LauncherRegistration> {
+    fn register(
+        &self,
+        title: &str,
+        executable: &Path,
+        _wine_prefix: &Path,
+    ) -> Result<LauncherRegistration> {
         let appid = add_shortcut(title, executable, &self.proton_tool)?;
         Ok(LauncherRegistration {
             backend: self.name(),

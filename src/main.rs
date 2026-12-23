@@ -1,6 +1,8 @@
 mod archive;
 mod cli;
 mod error;
+#[allow(dead_code)]
+mod heroic;
 mod install;
 mod launcher;
 mod registry;

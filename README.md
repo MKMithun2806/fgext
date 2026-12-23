@@ -42,7 +42,7 @@ added as backends later without changing archive discovery or registry logic.
 ## Roadmap
 
 - [ ] Add an explicit launcher backend abstraction alongside the current Steam backend.
-- [ ] Add Heroic Games Launcher registration, including per-game prefix metadata
+- [x] Add Heroic Games Launcher registration, including per-game prefix metadata
       and library entries for native and Flatpak installations.
 - [ ] Add Faugus Launcher registration with its `games.json` format and prefix
       configuration.

@@ -57,12 +57,13 @@ pub fn run(args: InstallArgs) -> Result<()> {
     let executable = choose_game_executable(&archive::files_recursively(&install_dir)?)
         .ok_or_else(|| FgextError::GameExecutableNotFound(install_dir.clone()))?;
     info!("selected game executable {}", executable.display());
+    let wine_prefix = install_dir.join(".compatdata/pfx");
 
     let steam_appid = if args.no_steam {
         None
     } else {
         let backend = crate::steam::SteamBackend::new(&args.proton_tool);
-        match backend.register(&title, &executable) {
+        match backend.register(&title, &executable, &wine_prefix) {
             Ok(registration) => {
                 info!(
                     "registered with {} (id {})",
