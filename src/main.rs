@@ -2,6 +2,7 @@ mod archive;
 mod cli;
 mod error;
 mod install;
+mod launcher;
 mod registry;
 mod steam;
 

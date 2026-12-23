@@ -32,8 +32,21 @@ is not suitable; pass `--no-steam` to skip shortcut creation.
 - `archive`: safe ZIP extraction and external archive backend.
 - `install`: installer/executable selection and Proton process lifecycle.
 - `steam`: minimal binary `shortcuts.vdf` integration.
+- `launcher`: backend trait and registration result shared by launcher integrations.
 - `registry`: atomic JSON tracking of installed games.
 - `cli`: `clap` command definitions.
 
 The install flow keeps launcher integration separate so Heroic and UMU can be
 added as backends later without changing archive discovery or registry logic.
+
+## Roadmap
+
+- [ ] Add an explicit launcher backend abstraction alongside the current Steam backend.
+- [ ] Add Heroic Games Launcher registration, including per-game prefix metadata
+      and library entries for native and Flatpak installations.
+- [ ] Add Faugus Launcher registration with its `games.json` format and prefix
+      configuration.
+- [ ] Add UMU-specific execution support, including `umu-run`, `GAMEID`, and
+      runtime environment configuration.
+- [ ] Detect available launchers and let `install` select one explicitly.
+- [ ] Add integration tests using isolated fixture configuration directories.

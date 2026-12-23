@@ -5,6 +5,8 @@ use std::{
 
 use anyhow::{Context, Result};
 
+use crate::launcher::{LauncherBackend, LauncherRegistration};
+
 pub fn add_shortcut(name: &str, executable: &Path, proton_tool: &str) -> Result<u32> {
     let root = steam_root().ok_or_else(|| {
         anyhow::anyhow!("Steam installation was not found; use --no-steam or set STEAM_ROOT")
@@ -49,6 +51,32 @@ pub fn add_shortcut(name: &str, executable: &Path, proton_tool: &str) -> Result<
     });
     fs::write(&path, encode(&shortcuts)).with_context(|| format!("write {}", path.display()))?;
     Ok(appid)
+}
+
+pub struct SteamBackend {
+    proton_tool: String,
+}
+
+impl SteamBackend {
+    pub fn new(proton_tool: impl Into<String>) -> Self {
+        Self {
+            proton_tool: proton_tool.into(),
+        }
+    }
+}
+
+impl LauncherBackend for SteamBackend {
+    fn name(&self) -> &'static str {
+        "steam"
+    }
+
+    fn register(&self, title: &str, executable: &Path) -> Result<LauncherRegistration> {
+        let appid = add_shortcut(title, executable, &self.proton_tool)?;
+        Ok(LauncherRegistration {
+            backend: self.name(),
+            id: appid.to_string(),
+        })
+    }
 }
 
 fn steam_root() -> Option<PathBuf> {

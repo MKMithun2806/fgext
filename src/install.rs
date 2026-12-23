@@ -11,6 +11,7 @@ use crate::{
     archive,
     cli::InstallArgs,
     error::{FgextError, io_at},
+    launcher::LauncherBackend,
     registry::{self, InstalledGame},
 };
 
@@ -60,10 +61,14 @@ pub fn run(args: InstallArgs) -> Result<()> {
     let steam_appid = if args.no_steam {
         None
     } else {
-        match crate::steam::add_shortcut(&title, &executable, &args.proton_tool) {
-            Ok(id) => {
-                info!("added Steam non-Steam shortcut (appid {id})");
-                Some(id)
+        let backend = crate::steam::SteamBackend::new(&args.proton_tool);
+        match backend.register(&title, &executable) {
+            Ok(registration) => {
+                info!(
+                    "registered with {} (id {})",
+                    registration.backend, registration.id
+                );
+                registration.id.parse().ok()
             }
             Err(error) => {
                 warn!("could not add Steam shortcut: {error:#}");
