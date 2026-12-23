@@ -44,7 +44,7 @@ added as backends later without changing archive discovery or registry logic.
 - [ ] Add an explicit launcher backend abstraction alongside the current Steam backend.
 - [x] Add Heroic Games Launcher registration, including per-game prefix metadata
       and library entries for native and Flatpak installations.
-- [ ] Add Faugus Launcher registration with its `games.json` format and prefix
+- [x] Add Faugus Launcher registration with its `games.json` format and prefix
       configuration.
 - [ ] Add UMU-specific execution support, including `umu-run`, `GAMEID`, and
       runtime environment configuration.
