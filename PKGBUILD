@@ -9,9 +9,9 @@ url='https://github.com/MKMithun2806/fgext'
 license=('MIT')
 depends=('glibc' 'gcc-libs')
 makedepends=('cargo')
-optdepends=('7zip: extract .7z, .rar, and other non-ZIP archives')
+optdepends=('7zip: extract additional archive formats')
 source=("$pkgname-$pkgver.tar.gz::https://github.com/MKMithun2806/fgext/archive/refs/tags/v$pkgver.tar.gz")
-sha256sums=('SKIP')
+sha256sums=('e485d87674c918d66824b855fd0491f31129736f5c36e84b3db904b9989cd5be')
 
 prepare() {
     cd "$srcdir/$pkgname-$pkgver"
