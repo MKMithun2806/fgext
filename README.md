@@ -53,3 +53,17 @@ core install flow.
       runtime environment configuration.
 - [x] Detect available launchers and let `install` select one explicitly.
 - [x] Add integration tests using isolated fixture configuration directories.
+
+## Arch Linux / AUR
+
+The repository includes a `PKGBUILD` and `.SRCINFO` for the `fgext` AUR
+package. The `PKGBUILD` expects a GitHub release tag named `v<version>`; after
+creating the tag, run `updpkgsums` before submitting the package.
+
+Once published to the AUR, users can install it with:
+
+```bash
+yay -S fgext
+# or
+paru -S fgext
+```

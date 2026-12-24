@@ -1,0 +1,15 @@
+pkgbase = fgext
+	pkgdesc = CLI installer for Windows game repacks using Proton
+	pkgver = 0.1.0
+	pkgrel = 1
+	url = https://github.com/MKMithun2806/fgext
+	arch = x86_64
+	license = MIT
+	depends = glibc
+	depends = gcc-libs
+	makedepends = cargo
+	optdepends = 7zip: extract .7z, .rar, and other non-ZIP archives
+	source = fgext-0.1.0.tar.gz::https://github.com/MKMithun2806/fgext/archive/refs/tags/v0.1.0.tar.gz
+	sha256sums = SKIP
+
+pkgname = fgext
