@@ -79,6 +79,35 @@ fn run_install(root: &Path, launcher: &str) -> std::process::Output {
     command.output().unwrap()
 }
 
+fn run_install_from_directory(root: &Path) -> std::process::Output {
+    let extracted = root.join("extracted");
+    fs::create_dir_all(&extracted).unwrap();
+    fs::write(extracted.join("setup.exe"), b"fake setup").unwrap();
+    let proton = create_fake_proton(root);
+    let install_dir = root.join("install");
+    let config_dir = root.join("heroic");
+    fs::create_dir_all(&config_dir).unwrap();
+    Command::new(env!("CARGO_BIN_EXE_fgext"))
+        .args([
+            "install",
+            extracted.to_str().unwrap(),
+            "--directory",
+            install_dir.to_str().unwrap(),
+            "--proton",
+            proton.to_str().unwrap(),
+            "--launcher",
+            "heroic",
+            "--name",
+            "Extracted Fixture",
+        ])
+        .env("HOME", root.join("home"))
+        .env("FGEXT_DATA_DIR", root.join("registry"))
+        .env("FGEXT_GAMES_DIR", root.join("games"))
+        .env("FGEXT_HEROIC_CONFIG_DIR", config_dir)
+        .output()
+        .unwrap()
+}
+
 #[test]
 fn heroic_registration_works_through_cli_install() {
     let root = fixture_root("heroic");
@@ -111,5 +140,20 @@ fn faugus_registration_works_through_cli_install() {
     );
     assert!(root.join("faugus-data/games.json").is_file());
     assert!(root.join("registry/games.json").is_file());
+    let _ = fs::remove_dir_all(root);
+}
+
+#[test]
+fn already_extracted_directory_works_without_being_removed() {
+    let root = fixture_root("extracted-directory");
+    let extracted = root.join("extracted");
+    let output = run_install_from_directory(&root);
+    assert!(
+        output.status.success(),
+        "{}",
+        String::from_utf8_lossy(&output.stderr)
+    );
+    assert!(extracted.is_dir());
+    assert!(extracted.join("setup.exe").is_file());
     let _ = fs::remove_dir_all(root);
 }

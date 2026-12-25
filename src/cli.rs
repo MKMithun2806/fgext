@@ -52,7 +52,7 @@ pub enum Command {
 
 #[derive(Debug, Args)]
 pub struct InstallArgs {
-    /// FitGirl-style archive (.zip, .7z, .rar, .tar.*).
+    /// FitGirl-style archive (.zip, .7z, .rar, .tar.*) or an already-extracted directory.
     pub archive: PathBuf,
     /// Game/prefix directory. Defaults to $FGEXT_GAMES_DIR/<game-name>.
     #[arg(short, long)]

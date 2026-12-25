@@ -47,9 +47,18 @@ pub fn run(args: InstallArgs) -> Result<()> {
     }
     fs::create_dir_all(&install_dir).map_err(|e| io_at(&install_dir, e))?;
 
-    let staging = archive::temp_dir("extract");
-    info!("extracting {}", archive_path.display());
-    archive::extract(&archive_path, &staging)?;
+    let (staging, cleanup_staging) = if archive_path.is_dir() {
+        info!(
+            "using already-extracted installer directory {}",
+            archive_path.display()
+        );
+        (archive_path.clone(), false)
+    } else {
+        let staging = archive::temp_dir("extract");
+        info!("extracting {}", archive_path.display());
+        archive::extract(&archive_path, &staging)?;
+        (staging, true)
+    };
     let installer = choose_installer(&archive::files_recursively(&staging)?)
         .ok_or(FgextError::InstallerNotFound)?;
     info!("running installer {}", installer.display());
@@ -112,7 +121,9 @@ pub fn run(args: InstallArgs) -> Result<()> {
     games.retain(|old| old.name != title);
     games.push(game);
     registry::save(&root, &games)?;
-    let _ = fs::remove_dir_all(&staging);
+    if cleanup_staging {
+        let _ = fs::remove_dir_all(&staging);
+    }
     println!(
         "Installed {title}\nExecutable: {}\nDirectory: {}",
         executable.display(),

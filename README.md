@@ -17,7 +17,9 @@ fgext remove "Game"
 
 ZIP files are extracted in-process. Other archive formats supported by the
 installed `7z` command (including `.7z`, `.rar`, and tar variants) use that
-command as a backend. The installer is intentionally interactive.
+command as a backend. An already-extracted installer directory can also be
+passed directly to `install`; it is used in place and is never deleted.
+The installer is intentionally interactive.
 
 The default game directory is `$FGEXT_GAMES_DIR/<slug>` or `~/Games/fgext/<slug>`.
 The registry is stored at `$FGEXT_DATA_DIR/games.json` or
