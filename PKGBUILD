@@ -1,7 +1,7 @@
 # Maintainer: Mitchaster <mitchastertheblaster@gmail.com>
 
 pkgname=fgext
-pkgver=0.1.0
+pkgver=0.1.1
 pkgrel=1
 pkgdesc='CLI installer for Windows game repacks using Proton'
 arch=('x86_64')
