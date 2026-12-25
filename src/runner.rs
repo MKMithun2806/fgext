@@ -45,18 +45,18 @@ pub fn run_installer(
             .env("UMU_RUNTIME_UPDATE", "0")
             .env("PROTONPATH", proton);
     }
-    let output = command
-        .output()
+    // Wine installers can spawn helpers that inherit stdout/stderr. Capturing
+    // those pipes with `output()` may leave them open after the installer UI
+    // closes, causing the CLI to hang on "running installer" forever.
+    debug!("starting {program} installer runner");
+    let status = command
+        .status()
         .with_context(|| format!("start {program} installer runner"))?;
-    debug!(
-        "installer stdout: {}",
-        String::from_utf8_lossy(&output.stdout)
-    );
-    if !output.status.success() {
+    if !status.success() {
         return Err(FgextError::CommandFailed {
             program: program.into(),
-            code: output.status.code(),
-            stderr: String::from_utf8_lossy(&output.stderr).trim().into(),
+            code: status.code(),
+            stderr: "installer runner exited unsuccessfully".into(),
         }
         .into());
     }
